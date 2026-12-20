@@ -1,0 +1,65 @@
+// The card deck "שני כיוונים": one card per letter, distilled from the app's own data.
+// Side A (the force): image, the letter, and its two directions printed head to tail,
+// so turning the card turns the direction. Side B (the turn): name, sound, shape,
+// number, an insight, a question and one act that tilts the force toward good.
+import POWER from './letterPower'
+import KNOWLEDGE from './letterKnowledge'
+import { ORDER, gematriaOf } from './systems'
+
+const TIERS = [
+  { max: 9, name: 'אחדות', circle: 'הפנים' },
+  { max: 90, name: 'עשרות', circle: 'בין אדם לאדם' },
+  { max: 400, name: 'מאות', circle: 'העולם' },
+]
+
+const words = (text) => text.split(',').map((w) => w.trim()).filter(Boolean)
+
+export const DECK = ORDER.map((ch, i) => {
+  const p = POWER[ch]
+  const k = KNOWLEDGE[ch]
+  const id = gematriaOf(ch)
+  const tier = TIERS.find((t) => id <= t.max)
+  return {
+    id,
+    letter: ch,
+    order: i + 1,
+    tier,
+    power: p.power,
+    powerLine: p.powerLine,
+    plus: { word: p.plus.word, more: words(p.plus.more), line: p.plus.line },
+    minus: { word: p.minus.word, more: words(p.minus.more), line: p.minus.line },
+    nameMeaning: k.nameMeaning,
+    sound: k.sound,
+    shape: k.shape,
+    insight: k.insight,
+    // Every post ends with one question to the reader
+    question: p.post.split('\n').pop(),
+    tilt: p.tilt,
+    source: p.talmud,
+    before: ORDER[i - 1] || null,
+    after: ORDER[i + 1] || null,
+    mirror: ORDER[21 - i],
+  }
+})
+
+export const DECK_NAME = 'שני כיוונים'
+export const DECK_LINE = 'לכל אות כוח, ולכל כוח שני כיוונים.'
+
+// Three ways to play. The mechanic in all of them: the card has no "up".
+export const GAMES = [
+  {
+    name: 'קלף היום',
+    who: 'לבד · 2 דקות',
+    how: 'מערבבים ושולפים קלף בלי להסתכל. **המילה שפונה אלייך** היא הכיוון של היום. יצאה המילה הקשה? הופכים את הקלף, וקוראים איך מטים.',
+  },
+  {
+    name: 'מראה',
+    who: 'בזוג · 10 דקות',
+    how: 'מניחים קלף אחד ביניכם. **כל אחד קורא מילה אחרת** באותו קלף. כל אחד מספר רגע שבו הכוח פעל אצלו בכיוון שהוא רואה, ואז מסובבים.',
+  },
+  {
+    name: 'מסע של שלושה',
+    who: 'קבוצה · 20 דקות',
+    how: 'כל אחד שולף שלושה קלפים ומסדר לפי המספר: **מאיפה באתי, איפה אני, לאן**. הקבוצה מציעה לכל קלף צעד אחד שמטה אותו לחיוב.',
+  },
+]
