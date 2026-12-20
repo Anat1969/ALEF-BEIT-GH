@@ -1146,3 +1146,138 @@
 @media (prefers-reduced-motion: reduce) {
   .book-awakening { --three-motion: 0; }
 }
+
+/* ── Card deck "שני כיוונים" ─────────────────────────────────────────────
+   A card is a printed object: its paper, ink and gold stay the same in the
+   night theme. Every size is in cqw, so the same card is drawn on screen and
+   at 148mm on an A5 sheet (1cqw = 1.48mm). */
+.cards-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 900px) { .cards-page { grid-template-columns: auto minmax(0, 1fr); gap: 40px; } }
+.cards-stage { display: flex; justify-content: center; min-width: 0; }
+.cards-side { min-width: 0; display: grid; gap: 16px; align-content: start; }
+.cards-side .page-title { margin-bottom: 0; }
+.cards-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cards-actions .cta-solid, .cards-actions .cta-line { padding: 10px 18px; font-size: 14px; }
+.cards-status { min-height: 3.4em; font-size: 15px; line-height: 1.7; color: var(--color-even); }
+.cards-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+.cards-picker .cards-cover-btn { width: auto; padding: 0 12px; font-size: 14px; }
+.cards-print { padding-top: 16px; border-top: 1px solid var(--color-dark-border); display: grid; gap: 8px; }
+.cards-hint { font-size: 13px; line-height: 1.6; color: var(--color-even-dim); }
+.t-plus { color: var(--p-plus, #1F6B42); font-weight: 600; }
+.t-minus { color: var(--p-minus, #A8322C); font-weight: 600; }
+.theme-night .cards-side .t-plus { color: #5FCB93; }
+.theme-night .cards-side .t-minus { color: #F08A84; }
+
+.pcard {
+  --p-paper: #FFFDF8; --p-ink: #1C1A17; --p-dim: #5A5348; --p-gold: #7C5E0E;
+  --p-stone: #E2DACB; --p-plus: #1F6B42; --p-minus: #A8322C;
+  position: relative;
+  width: min(calc(100vw - 32px), max(300px, calc((100dvh - 150px) * 148 / 210)));
+  flex: none;
+  aspect-ratio: 148 / 210;
+  container-type: inline-size;
+  perspective: 1800px;
+  cursor: pointer;
+  color: var(--p-ink);
+}
+.pcard:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.pcard-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pcard.is-flipped .pcard-inner { transform: rotateY(180deg); }
+.pface {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--p-paper); color: var(--p-ink);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--p-stone), 0 18px 40px -18px rgb(70 52 20 / 0.45);
+  text-align: start;
+}
+.pface-front { padding: 6cqw; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pcard.is-turned .pface-front { transform: rotate(180deg); }
+.pface-back { padding: 6cqw 6.5cqw 5cqw; gap: 3.2cqw; transform: rotateY(180deg); }
+
+/* Side A: the force and its two directions */
+.pdir { flex: 1; display: flex; gap: 4cqw; align-items: flex-start; min-height: 0; }
+.pdir-minus { transform: rotate(180deg); }
+.pdir-index { display: flex; flex-direction: column; align-items: center; gap: 1cqw; }
+.pdir-glyph { font-size: 15cqw; line-height: 0.95; font-weight: 300; color: var(--p-gold); }
+.pdir-num { font-family: var(--font-mono); font-size: 3.2cqw; color: var(--p-dim); }
+.pdir-text { display: flex; flex-direction: column; min-width: 0; }
+.pdir-word { font-size: 10cqw; line-height: 1.05; font-weight: 600; }
+.pdir-more { margin-top: 1.4cqw; font-size: 3.3cqw; font-weight: 500; }
+.pdir-line { margin-top: 1cqw; font-size: 3.2cqw; line-height: 1.45; color: var(--p-dim); }
+.pdir-plus .pdir-word, .pdir-plus .pdir-more { color: var(--p-plus); }
+.pdir-minus .pdir-word, .pdir-minus .pdir-more { color: var(--p-minus); }
+.pimage { position: relative; height: 72cqw; flex: none; margin: 2cqw 0; background: var(--p-stone); display: grid; place-items: center; }
+.pimage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pimage-glyph { font-size: 44cqw; font-weight: 200; color: var(--p-gold); }
+.ppower {
+  position: absolute; inset-block-end: -3cqw; inset-inline-start: 50%; transform: translateX(50%);
+  padding: 1cqw 5cqw; background: var(--p-paper); white-space: nowrap;
+  font-size: 4.2cqw; font-weight: 500; color: var(--p-gold);
+  box-shadow: 0 0 0 1px var(--p-stone);
+}
+
+/* Side B: knowing, asking, turning */
+.plabel { display: block; margin-bottom: 0.8cqw; font-family: var(--font-mono); font-size: 2.7cqw; letter-spacing: 0.06em; word-spacing: -0.28em; color: var(--p-gold); }
+.pback-head { display: flex; align-items: center; gap: 4cqw; padding-bottom: 2.2cqw; border-bottom: 1px solid var(--p-stone); }
+.pback-glyph { font-size: 18cqw; line-height: 0.9; font-weight: 300; color: var(--p-gold); }
+.pback-title { display: flex; flex-direction: column; gap: 0.6cqw; min-width: 0; }
+.pback-name { font-size: 6cqw; line-height: 1.1; font-weight: 600; }
+.pback-power { font-size: 3.8cqw; color: var(--p-gold); font-weight: 500; }
+.pback-meta { font-family: var(--font-mono); font-size: 2.9cqw; word-spacing: -0.28em; color: var(--p-dim); }
+.pback-insight { font-size: 4.8cqw; line-height: 1.5; font-weight: 500; }
+.pback-insight .rt-insight, .prules-lead .rt-insight { padding: 0.3cqw 1.2cqw; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pfacts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2cqw 4cqw; }
+.pfacts dt { font-family: var(--font-mono); font-size: 2.7cqw; letter-spacing: 0.06em; word-spacing: -0.28em; color: var(--p-gold); }
+.pfacts dd { font-size: 3.1cqw; line-height: 1.4; }
+.pfacts .rt-num, .pask .rt-num { font-size: inherit; }
+.pask { padding-inline-start: 3cqw; border-inline-start: 0.7cqw solid var(--p-gold); }
+.pask p { font-size: 5cqw; line-height: 1.4; font-weight: 500; }
+.ptilt { padding: 2cqw 3cqw; border-inline-start: 0.7cqw solid var(--p-plus); background: color-mix(in srgb, var(--p-plus) 9%, var(--p-paper)); }
+.ptilt .plabel { color: var(--p-plus); }
+.ptilt p { font-size: 3.4cqw; line-height: 1.45; }
+.psource { font-size: 2.8cqw; line-height: 1.45; color: var(--p-dim); }
+.pfoot { margin-top: auto; padding-top: 1.6cqw; border-top: 1px solid var(--p-stone); display: flex; justify-content: space-between; gap: 3cqw; font-family: var(--font-mono); font-size: 2.6cqw; word-spacing: -0.28em; color: var(--p-dim); }
+.pfoot b { color: var(--p-gold); font-weight: 500; }
+
+/* The 23rd card: cover and rules */
+.pcover { align-items: stretch; }
+.pcover-half { flex: 1; display: flex; flex-direction: column; gap: 1.5cqw; }
+.pcover-turned { transform: rotate(180deg); }
+.pcover-title { font-size: 12cqw; line-height: 1.05; font-weight: 300; }
+.pcover-half:first-child .pcover-title { color: var(--p-plus); }
+.pcover-turned .pcover-title { color: var(--p-minus); }
+.pcover-line { font-size: 3.6cqw; color: var(--p-dim); }
+.pcover-ring { position: relative; flex: none; width: 72cqw; height: 72cqw; margin: 0 auto; display: grid; place-items: center; }
+.pcover-ring span { position: absolute; font-size: 6cqw; font-weight: 300; color: var(--p-gold); }
+.pcover-ring b { font-family: var(--font-mono); font-size: 13cqw; font-weight: 400; color: var(--p-ink); }
+.prules { gap: 2.6cqw; }
+.prules-lead { font-size: 4.5cqw; line-height: 1.5; font-weight: 500; }
+.prules-how { font-size: 3.1cqw; line-height: 1.55; color: var(--p-dim); }
+.pgame { display: flex; gap: 3.4cqw; padding-top: 2.6cqw; border-top: 1px solid var(--p-stone); }
+.pgame-n { font-family: var(--font-mono); font-size: 6.5cqw; line-height: 1; color: var(--p-gold); }
+.pgame-name { display: block; font-size: 4cqw; font-weight: 600; }
+.pgame-name small { font-family: var(--font-mono); font-size: 2.8cqw; font-weight: 400; word-spacing: -0.28em; color: var(--p-dim); margin-inline-start: 1.5cqw; }
+.pgame p { margin-top: 0.6cqw; font-size: 3.15cqw; line-height: 1.5; }
+.pgame .rt-mark { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--p-gold) 34%, transparent) 58%); }
+
+/* The print sheet waits off screen until its images are ready */
+.print-deck { position: fixed; top: 0; left: 0; width: 148mm; height: 0; overflow: hidden; visibility: hidden; }
+.print-face { width: 148mm; height: 210mm; perspective: none; cursor: default; }
+.print-face .pface { transform: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard-inner, .pface-front { transition: none !important; }
+}
+
+@media print {
+  html.printing-cards, html.printing-cards body { background: #fff !important; }
+  html.printing-cards header, html.printing-cards nav, html.printing-cards .page-wash,
+  html.printing-cards .cards-stage, html.printing-cards .cards-side { display: none !important; }
+  html.printing-cards main { max-width: none; padding: 0; margin: 0; }
+  html.printing-cards .cards-page { display: block; }
+  html.printing-cards .print-deck { position: static; height: auto; overflow: visible; visibility: visible; }
+  html.printing-cards .print-face { break-after: page; break-inside: avoid; }
+  html.printing-cards * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

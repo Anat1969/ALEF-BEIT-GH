@@ -65,8 +65,8 @@ await page.locator('main button', { hasText: 'הבאה' }).first().click()
 await page.waitForTimeout(150)
 ok(page.url().endsWith('#letter/20') && !(await page.getByText('אות לא נמצאה').isVisible()), 'next after י goes to כ (20), not a missing letter')
 
-const tabs = ['בית', 'לוח בקרה', 'אות בודדת', 'גלריה', 'הסדר', 'קשרים', 'פואטיקה', 'סדר יום']
-const hashes = ['#home', '#dashboard', '#letter/1', '#gallery', '#sequence', '#relations', '#poetics/1', '#workflow']
+const tabs = ['בית', 'לוח בקרה', 'אות בודדת', 'גלריה', 'הסדר', 'קשרים', 'פואטיקה', 'קלפים', 'סדר יום']
+const hashes = ['#home', '#dashboard', '#letter/1', '#gallery', '#sequence', '#relations', '#poetics/1', '#cards/1', '#workflow']
 for (let i = 0; i < tabs.length; i++) {
   await page.click(`nav button:has-text("${tabs[i]}")`)
   await page.waitForTimeout(250)
@@ -75,6 +75,40 @@ for (let i = 0; i < tabs.length; i++) {
   ok(await page.locator('header').isVisible(), `top bar stays on "${tabs[i]}"`)
   await page.screenshot({ path: `${SHOTS}/tab-${i}.png` })
 }
+
+// Card deck: 22 cards and a rules card, two sides, a flip, a turn, and an A5 print sheet
+await page.goto(BASE + '#cards/1')
+await page.waitForSelector('.pcard')
+ok((await page.locator('.cards-picker button').count()) === 23, 'deck: 22 letter cards and one rules card')
+for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400]) {
+  await page.goto(BASE + '#cards/' + id)
+  await page.waitForTimeout(120)
+  const spill = await page.evaluate(() => [...document.querySelectorAll('.cards-stage .pface, .cards-stage .pdir')]
+    .filter((el) => el.scrollHeight > el.clientHeight + 1).length)
+  ok(spill === 0, `card ${id}: no text is cut on either side`)
+}
+await page.goto(BASE + '#cards/1')
+await page.waitForTimeout(200)
+await page.locator('.pcard').click()
+await page.waitForTimeout(150)
+ok(await page.locator('.pcard.is-flipped').count() === 1, 'card flips on click')
+ok((await page.locator('.cards-stage .pface-back').innerText()).includes('מטים לחיוב'), 'back side holds the question and the tilt')
+await page.locator('main button', { hasText: 'סיבוב הכיוון' }).click()
+await page.waitForTimeout(150)
+ok(await page.locator('.pcard.is-turned:not(.is-flipped)').count() === 1 && (await page.locator('.cards-status').innerText()).includes('איבה'), 'turning the card turns the direction')
+await page.locator('.cards-picker button', { hasText: 'כללים' }).click()
+await page.waitForTimeout(150)
+await page.locator('.pcard').click()
+await page.waitForTimeout(150)
+ok(await page.evaluate(() => { const f = document.querySelector('.cards-stage .prules'); return f.scrollHeight <= f.clientHeight + 1 }), 'rules card fits')
+await page.evaluate(() => { window.print = () => { window.__printed = true } })
+await page.locator('main button', { hasText: 'כל החפיסה' }).click()
+await page.waitForFunction(() => window.__printed, null, { timeout: 60000 })
+ok((await page.locator('.print-face').count()) === 46, 'print sheet holds 46 A5 faces')
+const mm = await page.evaluate(() => { const r = document.querySelector('.print-face').getBoundingClientRect(); return [r.width / 96 * 25.4, r.height / 96 * 25.4].map(Math.round) })
+ok(mm[0] === 148 && mm[1] === 210, `print face is 148 x 210 mm (${mm.join(' x ')})`)
+await page.goto(BASE + '#workflow')
+await page.waitForSelector('.day-row')
 
 // Workflow: every hour has thought, deed and note; progress and journal survive a refresh
 ok((await page.locator('.day-row').count()) === 22, 'daily schedule has 22 hours')

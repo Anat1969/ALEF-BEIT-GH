@@ -7,6 +7,7 @@ import Relations from './components/Relations'
 import Sequence from './components/Sequence'
 import Poetics from './components/Poetics'
 import Workflow from './components/Workflow'
+import Cards from './components/Cards'
 import { useLetterImages } from './hooks/useLetterImages'
 
 const TABS = [
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'sequence', label: 'הסדר' },
   { id: 'relations', label: 'קשרים' },
   { id: 'poetics', label: 'פואטיקה' },
+  { id: 'cards', label: 'קלפים' },
   { id: 'workflow', label: 'סדר יום' },
 ]
 
@@ -68,7 +70,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('app-tab', activeTab)
     // Tabs that show one letter keep it in the URL, so a copied link opens the same letter
-    const hash = activeTab === 'letter' || activeTab === 'poetics' ? `#${activeTab}/${selectedLetterId || 1}` : `#${activeTab}`
+    const hash = ['letter', 'poetics', 'cards'].includes(activeTab) ? `#${activeTab}/${selectedLetterId || 1}` : `#${activeTab}`
     if (window.location.hash !== hash) history.replaceState(null, '', hash)
     const label = TABS.find(t => t.id === activeTab)?.label
     document.title = label ? `${label} | 22 אותיות` : '22 אותיות'
@@ -131,6 +133,8 @@ export default function App() {
         return <Sequence onSelectLetter={handleSelectLetter} />
       case 'poetics':
         return <Poetics selectedLetterId={selectedLetterId || 1} onPick={pickLetter} onOpenCard={handleSelectLetter} />
+      case 'cards':
+        return <Cards selectedLetterId={selectedLetterId || 1} onPick={pickLetter} letterImages={letterImages} />
       case 'workflow':
         return <Workflow />
       default:
