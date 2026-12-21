@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { Fragment, createContext, useContext, useEffect, useRef, useState } from 'react'
 import RichText from './text/RichText'
 import { DECK, DECK_NAME, DECK_LINE, GAMES } from '../data/cards'
 import { useLetters } from '../hooks/useLetters'
@@ -331,9 +331,9 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
   useEffect(() => {
     if (!printScope) return
     let cancelled = false
-    // A5 with no margins, only while the deck is printing
+    // A4 on its side, two A5 cards to a sheet, no margins, only while the deck is printing
     const page = document.createElement('style')
-    page.textContent = '@page { size: A5 portrait; margin: 0 }'
+    page.textContent = '@page { size: A4 landscape; margin: 0 }'
     document.head.appendChild(page)
     document.documentElement.classList.add('printing-cards')
     const done = () => setPrintScope(null)
@@ -352,6 +352,34 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
   }, [printScope])
 
   const flip = () => setFlipped((f) => !f)
+
+  // Arrow keys leaf through the deck. In Hebrew the next card is to the left.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const t = e.target
+      if (t?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName)) return
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(1) }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(-1) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // The print sheet: A4 on its side holds two cards. COVER stands for the rules card.
+  const printList = printScope === 'deck' ? [COVER, ...DECK] : printScope ? [cover ? COVER : base] : []
+  const sheets = []
+  for (let i = 0; i < printList.length; i += 2) sheets.push([printList[i], printList[i + 1]])
+  const printSlot = (c, side, k) => {
+    if (c === undefined) return <div key={k} className="print-slot" />
+    const id = c === COVER ? 'rules' : c.id
+    const face = c === COVER
+      ? (side === 'front' ? <CoverFront /> : <CoverBack />)
+      : side === 'front'
+        ? <CardFront card={cardOf(c)} image={imageOf(c.id)} />
+        : <CardBack card={cardOf(c)} name={nameOf(c.id)} />
+    return <div key={k} className="print-slot" data-card={id}><div className="pcard print-face">{face}</div></div>
+  }
   const facingWord = turned ? card.minusWord : card.plusWord
   const stageLabel = cover
     ? `קלף הפתיחה, ${flipped ? 'צד הכללים' : 'צד השער'}. לחיצה הופכת`
@@ -450,29 +478,28 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
           </div>
         ) : (
           <div className="cards-print">
-            <span className="label">הדפסה על קרטון, A5</span>
+            <span className="label">הדפסה על קרטון, שני קלפים בדף A4</span>
             <div className="cards-actions">
-              <button className="cta-line" onClick={() => setPrintScope('deck')}>כל החפיסה, 46 עמודים</button>
+              <button className="cta-line" onClick={() => setPrintScope('deck')}>כל החפיסה, 12 דפים</button>
               <button className="cta-line" onClick={() => setPrintScope('one')}>הקלף הזה</button>
             </div>
-            <p className="cards-hint">בחלון ההדפסה: נייר A5, בלי שוליים, דו־צדדי, ו"גרפיקת רקע" מסומנת. עריכת טקסט, תמונה ופרומפט: בכפתור הלוגו, "עריכת הקלפים".</p>
+            <p className="cards-hint">בחלון ההדפסה: נייר A4 לרוחב, בלי שוליים, קנה מידה 100%, "גרפיקת רקע" מסומנת, ודו־צדדי עם היפוך בצלע הקצרה. חותכים באמצע הדף, וכל קלף יוצא A5 עם הגב בדיוק מאחורי הפנים. חצי המקלדת מדפדפים בין הקלפים.</p>
           </div>
         )}
       </aside>
 
       {printScope && (
         <div className="print-deck" aria-hidden="true">
-          {(printScope === 'deck' || cover) && (
-            <>
-              <div className="pcard print-face"><CoverFront /></div>
-              <div className="pcard print-face"><CoverBack /></div>
-            </>
-          )}
-          {(printScope === 'deck' ? DECK : cover ? [] : [base]).map((c) => (
-            <div key={c.id} className="print-pair">
-              <div className="pcard print-face"><CardFront card={cardOf(c)} image={imageOf(c.id)} /></div>
-              <div className="pcard print-face"><CardBack card={cardOf(c)} name={nameOf(c.id)} /></div>
-            </div>
+          {sheets.map((pair, i) => (
+            <Fragment key={i}>
+              {/* Fronts as they are read; backs with the columns swapped, so each back lands behind its own front */}
+              <div className="print-sheet" data-side="front">
+                {[pair[0], pair[1]].map((c, k) => printSlot(c, "front", k))}
+              </div>
+              <div className="print-sheet" data-side="back">
+                {[pair[1], pair[0]].map((c, k) => printSlot(c, "back", k))}
+              </div>
+            </Fragment>
           ))}
         </div>
       )}
