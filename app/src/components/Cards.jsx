@@ -333,7 +333,7 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
     let cancelled = false
     // A4 on its side, two A5 cards to a sheet, no margins, only while the deck is printing
     const page = document.createElement('style')
-    page.textContent = '@page { size: A4 landscape; margin: 0 }'
+    page.textContent = '@page { size: A4 portrait; margin: 0 }'
     document.head.appendChild(page)
     document.documentElement.classList.add('printing-cards')
     const done = () => setPrintScope(null)
@@ -369,7 +369,7 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
   // The print sheet: A4 on its side holds two cards. COVER stands for the rules card.
   const printList = printScope === 'deck' ? [COVER, ...DECK] : printScope ? [cover ? COVER : base] : []
   const sheets = []
-  for (let i = 0; i < printList.length; i += 2) sheets.push([printList[i], printList[i + 1]])
+  for (let i = 0; i < printList.length; i += 4) sheets.push(printList.slice(i, i + 4))
   const printSlot = (c, side, k) => {
     if (c === undefined) return <div key={k} className="print-slot" />
     const id = c === COVER ? 'rules' : c.id
@@ -478,12 +478,12 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
           </div>
         ) : (
           <div className="cards-print">
-            <span className="label">הדפסה על קרטון, שני קלפים בדף A4</span>
+            <span className="label">הדפסה על קרטון, ארבעה קלפים בדף A4</span>
             <div className="cards-actions">
-              <button className="cta-line" onClick={() => setPrintScope('deck')}>כל החפיסה, 12 דפים</button>
+              <button className="cta-line" onClick={() => setPrintScope('deck')}>כל החפיסה, 6 דפים</button>
               <button className="cta-line" onClick={() => setPrintScope('one')}>הקלף הזה</button>
             </div>
-            <p className="cards-hint">בחלון ההדפסה: נייר A4 לרוחב, קנה מידה 100%, דו־צדדי עם היפוך בצלע הקצרה. חותכים לאורך הקו הדק שבאמצע. הרקע לבן, כדי לחסוך בצבע.</p>
+            <p className="cards-hint">בחלון ההדפסה: נייר A4 לאורך, קנה מידה 100%, דו־צדדי עם היפוך בצלע הארוכה. חותכים לאורך שני הקווים הדקים. הרקע לבן, כדי לחסוך בצבע.</p>
           </div>
         )}
       </aside>
@@ -494,10 +494,10 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
             <Fragment key={i}>
               {/* Fronts as they are read; backs with the columns swapped, so each back lands behind its own front */}
               <div className="print-sheet" data-side="front">
-                {[pair[0], pair[1]].map((c, k) => printSlot(c, "front", k))}
+                {[0, 1, 2, 3].map((n) => pair[n]).map((c, k) => printSlot(c, "front", k))}
               </div>
               <div className="print-sheet" data-side="back">
-                {[pair[1], pair[0]].map((c, k) => printSlot(c, "back", k))}
+                {[1, 0, 3, 2].map((n) => pair[n]).map((c, k) => printSlot(c, "back", k))}
               </div>
             </Fragment>
           ))}

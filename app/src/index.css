@@ -1305,16 +1305,17 @@
 .pgame p { margin-top: 0.6cqw; font-size: 3.1cqw; line-height: 1.5; }
 
 /* The print sheet waits off screen until its images are ready */
-.print-deck { position: fixed; top: 0; left: 0; width: 297mm; height: 0; overflow: hidden; visibility: hidden; }
+.print-deck { position: fixed; top: 0; left: 0; width: 210mm; height: 0; overflow: hidden; visibility: hidden; }
 /* A4 on its side: two A5 cards, each centred in its half, so the sheet is its own mirror */
-.print-sheet { position: relative; width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; place-items: center; direction: ltr; overflow: hidden; }
+.print-sheet { position: relative; width: 210mm; height: 297mm; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; place-items: center; direction: ltr; overflow: hidden; }
 /* The card is a little smaller than A5, so it clears the margin every printer keeps */
-.print-slot { width: 136mm; height: 193mm; direction: rtl; }
-.print-face { width: 136mm; height: 193mm; perspective: none; cursor: default; }
+.print-slot { width: 96mm; height: 136mm; direction: rtl; }
+.print-face { width: 96mm; height: 136mm; perspective: none; cursor: default; }
 /* White paper: no ink is spent on a background */
 .print-face .pface { transform: none; box-shadow: none; background: #fff; }
 /* The cutting line: thin and faint, down the middle of the front side only */
 .print-sheet[data-side="front"]::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.2mm dashed #c9c9c9; }
+.print-sheet[data-side="front"]::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 0.2mm dashed #c9c9c9; }
 
 @media (prefers-reduced-motion: reduce) {
   .pcard-inner, .pface-front { transition: none !important; }
