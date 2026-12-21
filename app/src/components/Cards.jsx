@@ -483,7 +483,7 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
               <button className="cta-line" onClick={() => setPrintScope('deck')}>כל החפיסה, 12 דפים</button>
               <button className="cta-line" onClick={() => setPrintScope('one')}>הקלף הזה</button>
             </div>
-            <p className="cards-hint">בחלון ההדפסה: נייר A4 לרוחב, בלי שוליים, קנה מידה 100%, "גרפיקת רקע" מסומנת, ודו־צדדי עם היפוך בצלע הקצרה. חותכים באמצע הדף, וכל קלף יוצא A5 עם הגב בדיוק מאחורי הפנים. חצי המקלדת מדפדפים בין הקלפים.</p>
+            <p className="cards-hint">בחלון ההדפסה: נייר A4 לרוחב, קנה מידה 100%, דו־צדדי עם היפוך בצלע הקצרה. חותכים לאורך הקו הדק שבאמצע. הרקע לבן, כדי לחסוך בצבע.</p>
           </div>
         )}
       </aside>

@@ -172,7 +172,7 @@ await page.locator('main button', { hasText: 'כל החפיסה' }).click()
 await page.waitForFunction(() => window.__printed, null, { timeout: 60000 })
 ok((await page.locator('.print-face').count()) === 46, 'print sheet holds 46 card faces')
 const mm = await page.evaluate(() => { const r = document.querySelector('.print-face').getBoundingClientRect(); return [r.width / 96 * 25.4, r.height / 96 * 25.4].map(Math.round) })
-ok(mm[0] === 148 && mm[1] === 210, `print face is 148 x 210 mm (${mm.join(' x ')})`)
+ok(mm[0] === 136 && mm[1] === 193, `print face is 136 x 193 mm, inside the printer margins (${mm.join(' x ')})`)
 // A4 on its side, two cards to a sheet; every back sits exactly behind its own front
 const sheet = await page.evaluate(() => {
   const px = (mm) => mm * 96 / 25.4
@@ -193,6 +193,15 @@ const sheet = await page.evaluate(() => {
   return { count: sheets.length, w: Math.round(size.width / px(1)), h: Math.round(size.height / px(1)), worst, pairs }
 })
 ok(sheet.count === 24 && sheet.w === 297 && sheet.h === 210, `24 A4 sheets on their side (${sheet.count}, ${sheet.w} x ${sheet.h})`)
+const ink = await page.evaluate(() => ({
+  bg: getComputedStyle(document.querySelector('.print-face .pface')).backgroundImage + getComputedStyle(document.querySelector('.print-face .pface')).backgroundColor,
+  cut: getComputedStyle(document.querySelector('.print-sheet[data-side="front"]'), '::after').borderLeftStyle,
+}))
+await page.emulateMedia({ media: 'print' })
+const pageInk = await page.evaluate(() => [document.body, document.querySelector('.bg-dark-bg')].map((e) => getComputedStyle(e).backgroundColor + getComputedStyle(e).backgroundImage).join(' '))
+await page.emulateMedia({ media: 'screen' })
+ok(pageInk === 'rgb(255, 255, 255)none rgb(255, 255, 255)none', `no ink on the page background (${pageInk})`)
+ok(ink.bg === 'nonergb(255, 255, 255)' && ink.cut === 'dashed', `printed card is on white paper, with a cutting line (${ink.bg}, ${ink.cut})`)
 ok(sheet.pairs === 23 && sheet.worst < 0.5, `every back is behind its own front (${sheet.pairs} cards, off by ${sheet.worst}px)`)
 await page.goto(BASE + '#workflow')
 await page.waitForSelector('.day-row')
