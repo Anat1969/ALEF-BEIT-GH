@@ -194,6 +194,9 @@ const ICONS = {
   // half a turn
   turn: ['M4 12a8 8 0 0 1 14-5.3', 'M18 3v4h-4', 'M20 12a8 8 0 0 1-14 5.3', 'M6 21v-4h4'],
   // one card leaving the deck
+  // to the next card and back, in the order of the alphabet
+  next: ['M14 6l-6 6 6 6'],
+  prev: ['M10 6l6 6-6 6'],
   draw: ['M5 9h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z', 'M8 9V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3', 'M10 12v5', 'M8 14l2-2 2 2'],
 }
 
@@ -280,6 +283,13 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
     setNote('')
     setCover(id === COVER)
     if (id !== COVER) onPick(id)
+  }
+
+  // One step along the deck; the rules card sits between ת and א
+  const step = (d) => {
+    const ring = [...DECK.map((c) => c.id), COVER]
+    const at = ring.indexOf(cover ? COVER : base.id)
+    show(ring[(at + d + ring.length) % ring.length])
   }
 
   // Drawing a card: a random letter, landing in a random direction
@@ -372,6 +382,9 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
             <button className="ptool" aria-label="היפוך הקלף" title="היפוך הקלף" onClick={flip}><Icon d={ICONS.flip} /></button>
             {!cover && <button className="ptool" aria-label="סיבוב הכיוון" title="סיבוב הכיוון" onClick={() => { setFlipped(false); setTurned((t) => !t) }}><Icon d={ICONS.turn} /></button>}
             <button className="ptool" aria-label="שליפת קלף" title="שליפת קלף" onClick={draw}><Icon d={ICONS.draw} /></button>
+            <span className="ptool-gap" aria-hidden="true" />
+            <button className="ptool" aria-label="הקלף הקודם" title="הקלף הקודם" onClick={() => step(-1)}><Icon d={ICONS.prev} /></button>
+            <button className="ptool" aria-label="הקלף הבא" title="הקלף הבא" onClick={() => step(1)}><Icon d={ICONS.next} /></button>
           </div>
         </div>
       </section>
