@@ -116,6 +116,13 @@ ok(page.url().endsWith('#cards/2'), 'the next arrow moves to the next card')
 await page.locator('main button[aria-label="הקלף הקודם"]').click()
 await page.waitForTimeout(150)
 ok(page.url().endsWith('#cards/1'), 'the previous arrow moves back')
+await page.locator('body').click({ position: { x: 5, y: 300 } })
+await page.keyboard.press('ArrowLeft')
+await page.waitForTimeout(150)
+const keyNext = page.url().endsWith('#cards/2')
+await page.keyboard.press('ArrowRight')
+await page.waitForTimeout(150)
+ok(keyNext && page.url().endsWith('#cards/1'), 'the keyboard arrows leaf through the deck')
 // Edit mode comes from the A&I logo button: text, image prompt and image
 await page.locator('ai-menu').evaluate((m) => m.items.find((i) => i.label === 'עריכת הקלפים').onSelect())
 await page.waitForTimeout(200)
@@ -163,9 +170,30 @@ ok(await page.evaluate(() => { const f = document.querySelector('.cards-stage .p
 await page.evaluate(() => { window.print = () => { window.__printed = true } })
 await page.locator('main button', { hasText: 'כל החפיסה' }).click()
 await page.waitForFunction(() => window.__printed, null, { timeout: 60000 })
-ok((await page.locator('.print-face').count()) === 46, 'print sheet holds 46 A5 faces')
+ok((await page.locator('.print-face').count()) === 46, 'print sheet holds 46 card faces')
 const mm = await page.evaluate(() => { const r = document.querySelector('.print-face').getBoundingClientRect(); return [r.width / 96 * 25.4, r.height / 96 * 25.4].map(Math.round) })
 ok(mm[0] === 148 && mm[1] === 210, `print face is 148 x 210 mm (${mm.join(' x ')})`)
+// A4 on its side, two cards to a sheet; every back sits exactly behind its own front
+const sheet = await page.evaluate(() => {
+  const px = (mm) => mm * 96 / 25.4
+  const sheets = [...document.querySelectorAll('.print-sheet')]
+  const size = sheets[0].getBoundingClientRect()
+  let worst = 0, pairs = 0
+  for (let i = 0; i < sheets.length; i += 2) {
+    const f = sheets[i].getBoundingClientRect(), b = sheets[i + 1].getBoundingClientRect()
+    for (const slot of sheets[i].querySelectorAll('[data-card]')) {
+      const back = sheets[i + 1].querySelector(`[data-card="${slot.dataset.card}"] .print-face`)
+      if (!back) return { missing: slot.dataset.card }
+      const fr = slot.querySelector('.print-face').getBoundingClientRect(), br = back.getBoundingClientRect()
+      // Turned over on the short edge, the back's left edge meets the front's right edge
+      worst = Math.max(worst, Math.abs((fr.left - f.left) - (b.right - br.right)), Math.abs((fr.top - f.top) - (br.top - b.top)))
+      pairs++
+    }
+  }
+  return { count: sheets.length, w: Math.round(size.width / px(1)), h: Math.round(size.height / px(1)), worst, pairs }
+})
+ok(sheet.count === 24 && sheet.w === 297 && sheet.h === 210, `24 A4 sheets on their side (${sheet.count}, ${sheet.w} x ${sheet.h})`)
+ok(sheet.pairs === 23 && sheet.worst < 0.5, `every back is behind its own front (${sheet.pairs} cards, off by ${sheet.worst}px)`)
 await page.goto(BASE + '#workflow')
 await page.waitForSelector('.day-row')
 

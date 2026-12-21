@@ -1305,7 +1305,10 @@
 .pgame p { margin-top: 0.6cqw; font-size: 3.1cqw; line-height: 1.5; }
 
 /* The print sheet waits off screen until its images are ready */
-.print-deck { position: fixed; top: 0; left: 0; width: 148mm; height: 0; overflow: hidden; visibility: hidden; }
+.print-deck { position: fixed; top: 0; left: 0; width: 297mm; height: 0; overflow: hidden; visibility: hidden; }
+/* A4 on its side: two A5 cards, each centred in its half, so the sheet is its own mirror */
+.print-sheet { width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; direction: ltr; overflow: hidden; }
+.print-slot { width: 148mm; height: 210mm; direction: rtl; }
 .print-face { width: 148mm; height: 210mm; perspective: none; cursor: default; }
 .print-face .pface { transform: none; box-shadow: none; }
 
@@ -1320,6 +1323,6 @@
   html.printing-cards main { max-width: none; padding: 0; margin: 0; }
   html.printing-cards .cards-page { display: block; }
   html.printing-cards .print-deck { position: static; height: auto; overflow: visible; visibility: visible; }
-  html.printing-cards .print-face { break-after: page; break-inside: avoid; }
+  html.printing-cards .print-sheet { break-after: page; break-inside: avoid; }
   html.printing-cards * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
