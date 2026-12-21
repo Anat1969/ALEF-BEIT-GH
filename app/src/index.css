@@ -1229,7 +1229,8 @@
 .pcard.is-turned .pface-front { transform: rotate(180deg); }
 .pface-back { padding: 7cqw 7.5cqw 6cqw; gap: 2.5cqw; transform: rotateY(180deg); }
 
-/* The number: large, grey, half there, on the diagonal in two opposite corners */
+/* The number: large, grey, half there, upright, in two opposite corners.
+   Nothing on a card is set on a diagonal, and no picture is ever cropped. */
 .pface > .pdeco { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .pghost {
   position: absolute;
@@ -1237,26 +1238,26 @@
   color: rgb(28 26 23 / 0.11);
 }
 .pghost-1 { font-size: 46cqw; } .pghost-2 { font-size: 36cqw; } .pghost-3 { font-size: 28cqw; }
-.pghost-a { left: 5cqw; top: 4cqw; transform: rotate(-32deg); transform-origin: 30% 60%; }
-.pghost-b { right: 5cqw; bottom: 4cqw; transform: rotate(148deg); transform-origin: 70% 40%; }
+.pghost-a { left: 5cqw; top: 6cqw; }
+.pghost-b { right: 5cqw; bottom: 6cqw; }
+.pface-front .pghost-b { transform: rotate(180deg); }
 
 /* Side A: the force and its two directions */
 .pdir { flex: 1; display: flex; gap: 3.5cqw; align-items: flex-start; min-height: 0; }
 .pdir-minus { transform: rotate(180deg); }
-.pdir-glyph { font-family: var(--f-letter); font-size: 21cqw; line-height: 0.8; font-weight: 900; color: var(--p-gold); padding-top: 1cqw; }
+.pdir-glyph { font-family: var(--f-letter); font-size: 18cqw; line-height: 0.8; font-weight: 900; color: var(--p-gold); padding-top: 1cqw; }
 .pdir-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.pdir-word { font-family: var(--f-poster); font-size: 14cqw; line-height: 0.9; font-weight: 700; padding: 0 1cqw 1.4cqw; background: no-repeat 50% 100% / 100% 2.4cqw; }
+.pdir-word { font-family: var(--f-poster); font-size: 12.5cqw; line-height: 0.9; font-weight: 700; padding: 0 1cqw 1.4cqw; background: no-repeat 50% 100% / 100% 2.4cqw; }
 .pdir-more { margin-top: 1cqw; font-size: 3.2cqw; font-weight: 600; letter-spacing: 0.02em; }
-.pdir-line { margin-top: 0.8cqw; font-family: var(--f-letter); font-size: 3.7cqw; line-height: 1.35; color: var(--p-dim); }
+.pdir-line { margin-top: 0.6cqw; font-family: var(--f-letter); font-size: 3.5cqw; line-height: 1.3; color: var(--p-dim); }
 .pdir-plus .pdir-word, .pdir-plus .pdir-more { color: var(--p-plus); }
 .pdir-minus .pdir-word, .pdir-minus .pdir-more { color: var(--p-minus); }
 .pdir-plus .pdir-word { background-image: var(--hand-plus); }
 .pdir-minus .pdir-word { background-image: var(--hand-minus); }
-.pimage { position: relative; height: 61cqw; flex: none; margin: 2cqw 0; }
-.pimage::before { content: ""; position: absolute; inset: 0; transform: translate(-1.4cqw, 1.4cqw); background: color-mix(in srgb, var(--p-gold) 60%, transparent); }
-.pimage::before, .pimage-cut { clip-path: polygon(10cqw 0, 100% 0, 100% calc(100% - 10cqw), calc(100% - 10cqw) 100%, 0 100%, 0 10cqw); }
-.pimage-cut { position: absolute; inset: 0; background: var(--p-stone); display: grid; place-items: center; }
-.pimage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pimage { position: relative; height: 67cqw; flex: none; margin: 2cqw 0; }
+/* The whole picture, in its own proportions, with a gold edge behind it */
+.pimage-cut { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pimage img { display: block; flex: none; max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; box-shadow: -1.4cqw 1.4cqw 0 color-mix(in srgb, var(--p-gold) 60%, transparent); }
 .pimage-glyph { font-family: var(--f-letter); font-size: 44cqw; font-weight: 900; color: var(--p-gold); }
 .ppower {
   position: absolute; inset-block-end: -3.4cqw; inset-inline-start: 50%; transform: translateX(50%);
@@ -1300,7 +1301,7 @@
 .pcover-line { font-family: var(--f-letter); font-size: 3.9cqw; color: var(--p-dim); }
 .pcover-ring { position: relative; flex: none; width: 72cqw; height: 72cqw; margin: 0 auto; display: grid; place-items: center; }
 .pcover-ring span { position: absolute; font-family: var(--f-letter); font-size: 6.5cqw; font-weight: 700; color: var(--p-gold); }
-.pcover-ring b { font-family: var(--f-poster); font-size: 26cqw; font-weight: 700; color: rgb(28 26 23 / 0.22); transform: rotate(-32deg); }
+.pcover-ring b { font-family: var(--f-poster); font-size: 26cqw; font-weight: 700; color: rgb(28 26 23 / 0.22); }
 .prules { gap: 2.4cqw; }
 .prules-lead { font-family: var(--f-letter); font-size: 4.6cqw; line-height: 1.6; font-weight: 700; }
 .prules-how { font-size: 3.05cqw; line-height: 1.55; color: var(--p-dim); }

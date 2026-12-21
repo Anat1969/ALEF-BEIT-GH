@@ -2,8 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import RichText from './text/RichText'
 import { DECK, DECK_NAME, DECK_LINE, GAMES } from '../data/cards'
 import { useLetters } from '../hooks/useLetters'
+import { loadCards, saveCard, uploadImage, imageUrl } from '../data/cardsCloud'
 
-// Her own wording for every card is kept on this device, on top of the app's text.
+// Her own wording for every card is kept in the cloud, on top of the app's text.
+// The copy on this device only makes the first paint instant.
 const EDITS_KEY = 'card-edits-v1'
 const readEdits = () => {
   try { return JSON.parse(localStorage.getItem(EDITS_KEY)) || {} } catch { return {} }
@@ -145,7 +147,7 @@ function CoverFront() {
       </div>
       <div className="pcover-ring" aria-hidden="true">
         {DECK.map((c, i) => (
-          <span key={c.id} style={{ transform: `rotate(${(i * 360) / 22}deg) translateY(-31cqw)` }}>{c.letter}</span>
+          <span key={c.id} style={{ transform: `rotate(${(i * 360) / 22}deg) translateY(-31cqw) rotate(${-(i * 360) / 22}deg)` }}>{c.letter}</span>
         ))}
         <b>22</b>
       </div>
@@ -205,7 +207,7 @@ const shrink = (file) => new Promise((resolve, reject) => {
     c.height = Math.round(img.height * k)
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
     URL.revokeObjectURL(img.src)
-    resolve(c.toDataURL('image/jpeg', 0.88))
+    c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no image'))), 'image/jpeg', 0.88)
   }
   img.onerror = reject
   img.src = URL.createObjectURL(file)
@@ -222,29 +224,53 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
   const [printScope, setPrintScope] = useState(null)
   const [edits, setEdits] = useState(readEdits)
   const [note, setNote] = useState('')
+  const [cloudImages, setCloudImages] = useState({})
   const fileRef = useRef(null)
 
   const base = DECK.find((c) => c.id === selectedLetterId) || DECK[0]
   const cardOf = (c) => flat(c, edits[c.id])
   const card = cardOf(base)
   const nameOf = (id) => letters.find((l) => l.id === id)?.name || ''
-  const imageOf = (id) => letterImages?.getImage(id) || null
+  const imageOf = (id) => (cloudImages[id] ? imageUrl(cloudImages[id]) : letterImages?.getImage(id) || null)
 
-  const save = (id, key, value) => {
-    setEdits((prev) => {
-      const next = { ...prev, [id]: { ...prev[id], [key]: value } }
-      localStorage.setItem(EDITS_KEY, JSON.stringify(next))
-      return next
-    })
+  // The cloud is the source: what was edited on any device replaces the local copy
+  useEffect(() => {
+    let cancelled = false
+    loadCards().then((rows) => {
+      if (cancelled) return
+      const text = {}
+      const images = {}
+      for (const r of rows) {
+        if (r.edits && Object.keys(r.edits).length) text[r.card_id] = r.edits
+        if (r.image_path) images[r.card_id] = r.image_path
+      }
+      setEdits(text)
+      setCloudImages(images)
+      localStorage.setItem(EDITS_KEY, JSON.stringify(text))
+    }).catch(() => setNote('הענן לא זמין כרגע. מוצג מה ששמור במכשיר.'))
+    return () => { cancelled = true }
+  }, [])
+
+  const toCloud = (id, patch, done) => saveCard(id, patch)
+    .then(() => setNote(done))
+    .catch(() => setNote('השמירה בענן נכשלה. השינוי נשמר במכשיר הזה בלבד.'))
+
+  const save = (id, key, value, cloud = true) => {
+    const next = { ...edits, [id]: { ...edits[id], [key]: value } }
+    setEdits(next)
+    localStorage.setItem(EDITS_KEY, JSON.stringify(next))
+    if (cloud) toCloud(id, { edits: next[id] }, 'נשמר בענן, לכל מכשיר.')
   }
   const resetText = () => {
-    setEdits((prev) => {
-      const next = { ...prev }
-      delete next[card.id]
-      localStorage.setItem(EDITS_KEY, JSON.stringify(next))
-      return next
-    })
-    setNote('הטקסטים של הקלף חזרו למקור.')
+    const next = { ...edits }
+    delete next[card.id]
+    setEdits(next)
+    localStorage.setItem(EDITS_KEY, JSON.stringify(next))
+    toCloud(card.id, { edits: {} }, 'הטקסטים של הקלף חזרו למקור.')
+  }
+  const resetImage = () => {
+    setCloudImages((prev) => ({ ...prev, [card.id]: null }))
+    toCloud(card.id, { image_path: null }, 'חזרה לתמונה המקורית.')
   }
 
   const show = (id) => {
@@ -281,10 +307,13 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
     e.target.value = ''
     if (!file) return
     try {
-      letterImages.saveImage(card.id, await shrink(file))
-      setNote('התמונה הוחלפה בקלף.')
+      setNote('מעלה את התמונה...')
+      const id = card.id
+      const path = await uploadImage(id, await shrink(file))
+      setCloudImages((prev) => ({ ...prev, [id]: path }))
+      toCloud(id, { image_path: path }, 'התמונה הוחלפה, ונשמרה בענן.')
     } catch {
-      setNote('הקובץ לא נקרא כתמונה.')
+      setNote('התמונה לא עלתה. בודקים שזה קובץ תמונה ושיש חיבור.')
     }
   }
 
@@ -384,14 +413,15 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
         {isEditing ? (
           <div className="cards-edit">
             <span className="label">עריכת הקלף של {card.letter}׳</span>
-            <p className="cards-hint">לוחצים על כל טקסט בקלף וכותבים. השינוי נשמר ביציאה מהשדה, במכשיר הזה.</p>
+            <p className="cards-hint">לוחצים על כל טקסט בקלף וכותבים. השינוי נשמר בענן ביציאה מהשדה, ומופיע בכל מכשיר.</p>
             <label className="label" htmlFor="card-prompt">פרומפט לתמונה, למידג׳רני</label>
             <textarea
               id="card-prompt"
               className="cards-prompt"
               rows={5}
               value={card.prompt}
-              onChange={(e) => save(card.id, 'prompt', e.target.value)}
+              onChange={(e) => save(card.id, 'prompt', e.target.value, false)}
+              onBlur={(e) => save(card.id, 'prompt', e.target.value)}
             />
             <div className="cards-actions">
               <button className="cta-solid" onClick={copyPrompt}>העתקת הפרומפט</button>
@@ -399,7 +429,7 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
             </div>
             <div className="cards-actions">
-              <button className="cta-line" onClick={() => { letterImages.removeImage(card.id); setNote('חזרה לתמונה המקורית.') }}>התמונה המקורית</button>
+              <button className="cta-line" onClick={resetImage}>התמונה המקורית</button>
               <button className="cta-line" onClick={resetText}>הטקסט המקורי</button>
               <button className="cta-line" onClick={onDoneEditing}>סיום עריכה</button>
             </div>
