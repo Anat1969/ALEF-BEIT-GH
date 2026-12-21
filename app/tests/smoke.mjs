@@ -9,7 +9,20 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 // ai-menu.js comes from a local copy (AppOfApp-GH public/ai-menu.js), so the
 // test does not depend on reaching vercel.app.
 const AI_MENU = readFileSync(new URL('./fixtures/ai-menu.js', import.meta.url), 'utf8')
-const routeMenu = (target) => target.route('**/ai-menu.js', (r) => r.fulfill({ contentType: 'text/javascript', body: AI_MENU }))
+// The card cloud is replaced by a table in memory, so a test run never writes to her real data
+const cloud = new Map()
+const routeMenu = async (target) => {
+  await target.route('**/ai-menu.js', (r) => r.fulfill({ contentType: 'text/javascript', body: AI_MENU }))
+  await target.route('**/rest/v1/ab_card_edits**', (r) => {
+    const req = r.request()
+    if (req.method() === 'POST') {
+      const row = req.postDataJSON()
+      cloud.set(row.card_id, { ...cloud.get(row.card_id), ...row })
+      return r.fulfill({ status: 201, body: '' })
+    }
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify([...cloud.values()]) })
+  })
+}
 
 const BASE = process.env.BASE || 'http://localhost:4173/'
 const SHOTS = process.env.SHOTS || 'tests/screenshots'
@@ -107,6 +120,32 @@ ok((await page.locator('#card-prompt').inputValue()).includes('--ar 1:1'), 'edit
 await page.reload()
 await page.waitForSelector('.pcard')
 ok((await page.locator('.cards-stage .pface-front .pdir-plus .pdir-word').innerText()) === 'אהבה', 'an edited card text survives a refresh')
+// A second device: nothing stored locally, and the edit still arrives from the cloud
+const other = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: 'he-IL' })
+await routeMenu(other)
+const otherPage = await other.newPage()
+await otherPage.goto(BASE + '#cards/1')
+await otherPage.waitForSelector('.pcard')
+await otherPage.waitForTimeout(400)
+ok((await otherPage.locator('.cards-stage .pface-front .pdir-plus .pdir-word').innerText()) === 'אהבה', 'an edit made on one device appears on another')
+await other.close()
+// No picture is cropped and nothing is set on a diagonal
+const art = await page.evaluate(() => {
+  const img = document.querySelector('.cards-stage .pimage img')
+  const cs = getComputedStyle(img)
+  const box = img.getBoundingClientRect()
+  const frame = img.closest('.pimage').getBoundingClientRect()
+  const inside = box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1 && box.left >= frame.left - 1 && box.right <= frame.right + 1
+  const whole = cs.objectFit !== 'cover' && getComputedStyle(img.parentElement).clipPath === 'none' && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.02
+  const tilted = [...document.querySelectorAll('.cards-stage .pghost, .cards-stage .pdir-glyph, .cards-stage .pback-glyph')].filter((el) => {
+    const m = new DOMMatrix(getComputedStyle(el).transform)
+    return Math.abs(m.b) > 0.01
+  }).length
+  return { whole: whole && inside, tilted }
+})
+ok(art.whole, 'the card picture is shown whole, never cropped, and stays inside its place')
+ok(art.tilted === 0, 'no number or letter on the card is set on a diagonal')
+cloud.clear()
 await page.evaluate(() => localStorage.removeItem('card-edits-v1'))
 await page.reload()
 await page.waitForSelector('.pcard')
