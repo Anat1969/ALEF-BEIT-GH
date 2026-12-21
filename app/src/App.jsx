@@ -53,6 +53,7 @@ export default function App() {
     return saved ? Number(saved) : null
   })
   const [colorMode, setColorMode] = useState(() => (localStorage.getItem('app-color') === 'night' ? 'night' : 'day'))
+  const [editingCards, setEditingCards] = useState(false)
   const letterImages = useLetterImages()
   const menuRef = useRef(null)
 
@@ -97,8 +98,10 @@ export default function App() {
         pressed: colorMode === mode.id,
         onSelect: () => setColorMode(mode.id),
       })),
+      // Editing the deck is an editing action, so it lives here and only on the cards tab
+      ...(activeTab === 'cards' ? [{ label: 'עריכת הקלפים', pressed: editingCards, onSelect: () => setEditingCards(e => !e) }] : []),
     ]
-  }, [colorMode])
+  }, [colorMode, activeTab, editingCards])
 
   const pickLetter = (id) => {
     setSelectedLetterId(id)
@@ -134,7 +137,7 @@ export default function App() {
       case 'poetics':
         return <Poetics selectedLetterId={selectedLetterId || 1} onPick={pickLetter} onOpenCard={handleSelectLetter} />
       case 'cards':
-        return <Cards selectedLetterId={selectedLetterId || 1} onPick={pickLetter} letterImages={letterImages} />
+        return <Cards selectedLetterId={selectedLetterId || 1} onPick={pickLetter} letterImages={letterImages} editing={editingCards} onDoneEditing={() => setEditingCards(false)} />
       case 'workflow':
         return <Workflow />
       default:

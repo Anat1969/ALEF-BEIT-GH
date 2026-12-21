@@ -5,6 +5,13 @@
 import POWER from './letterPower'
 import KNOWLEDGE from './letterKnowledge'
 import { ORDER, gematriaOf } from './systems'
+import lettersData from './letters.json'
+
+// The image brief, in Hebrew and square, ready for Midjourney
+const promptOf = (id) => {
+  const scene = lettersData.letters.find((l) => l.id === id)?.visual_prompt?.hebrew || ''
+  return `${scene}. צילום אדריכלי דוקומנטרי, אבן גיר ואור ים־תיכוני. בלי טקסט, בלי חלוקה למסגרות. --ar 1:1`
+}
 
 const TIERS = [
   { max: 9, name: 'אחדות', circle: 'הפנים' },
@@ -39,6 +46,7 @@ export const DECK = ORDER.map((ch, i) => {
     before: ORDER[i - 1] || null,
     after: ORDER[i + 1] || null,
     mirror: ORDER[21 - i],
+    prompt: promptOf(id),
   }
 })
 

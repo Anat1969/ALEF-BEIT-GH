@@ -15,6 +15,9 @@
     "build:github": "node scripts/build-image-manifest.mjs && vite build --base=./ --outDir ../build --emptyOutDir"
   },
   "dependencies": {
+    "@fontsource/amatic-sc": "^5.3.1",
+    "@fontsource/frank-ruhl-libre": "^5.3.1",
+    "@fontsource/karantina": "^5.3.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "three": "^0.187.0"
