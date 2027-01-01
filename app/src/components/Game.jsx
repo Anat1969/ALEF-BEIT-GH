@@ -200,7 +200,7 @@ export default function Game({ onOpenCard }) {
 
       <section className="game-offline" aria-labelledby="offline-h">
         <span className="eyebrow">עם הקלפים המודפסים</span>
-        <h2 id="offline-h" className="section-title">שלושה משחקים ליד השולחן</h2>
+        <h2 id="offline-h" className="section-title">ארבעה משחקים ליד השולחן</h2>
         <div className="layers">
           {GAMES.map((g) => (
             <div key={g.name} className="layer layer-do">
