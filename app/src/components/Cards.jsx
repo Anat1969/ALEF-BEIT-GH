@@ -204,7 +204,7 @@ function CoverBack() {
     <div className="pface pface-back prules">
       <span className="plabel">איך משחקים</span>
       <p className="prules-lead">לקלף אין למעלה ולמטה. <span className="hand-mark">הכיוון נקבע בידיים שלך.</span></p>
-      <p className="prules-how">בצד הכוח שתי מילים שמתחילות באותה אות: אחת בירוק, ואחת באדום ובמהופך. מסובבים את הקלף, והכיוון מתהפך. בצד השני: השם, הצליל, הצורה, שאלה אחת, ומעשה אחד שמטה את הכוח לחיוב.</p>
+      <p className="prules-how">בצד הכוח שתי מילים שמתחילות באותה אות: אחת בירוק, ואחת באדום ובמהופך. מסובבים את הקלף, והכיוון מתהפך. בצד השני: מה מחבר בין שתי המילים, שאלה אחת, ומעשה אחד שמטה את הכוח לחיוב.</p>
       {GAMES.map((g, i) => (
         <div key={g.name} className="pgame">
           <span className="pgame-n">{i + 1}</span>
@@ -462,7 +462,7 @@ export default function Cards({ selectedLetterId, onPick, letterImages, editing,
         <RichText text="אותה אות היא שורש ל**שתי מילים הפוכות**." as="p" className="insight-line" />
 
         <p className="cards-status" aria-live="polite">
-          {cover && 'קלף הפתיחה: שער מצד אחד, שלושה משחקים מהצד השני.'}
+          {cover && 'קלף הפתיחה: שער מצד אחד, ארבעה משחקים מהצד השני.'}
           {!cover && drawn && (drawn.reversed
             ? <>שלפת את <b>{card.letter}׳</b>, והמילה שפונה אלייך היא <b className="t-minus">{card.minusWord}</b>. הופכים את הקלף וקוראים איך מטים.</>
             : <>שלפת את <b>{card.letter}׳</b>, והמילה שפונה אלייך היא <b className="t-plus">{card.plusWord}</b>. הכיוון של היום.</>)}
