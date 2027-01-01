@@ -37,6 +37,8 @@ export default function Game({ onOpenCard }) {
   const [best, setBest] = useState(readBest)
   // An extra half turn, so both words can be read after the answer
   const [spin, setSpin] = useState(false)
+  // And a flip, to the other face, as with the printed card
+  const [flip, setFlip] = useState(false)
 
   const done = at >= ROUNDS
   const round = rounds[Math.min(at, ROUNDS - 1)]
@@ -45,6 +47,7 @@ export default function Game({ onOpenCard }) {
 
   const result = chosen === undefined ? '' : chosen === round.card.id ? 'is-right' : 'is-wrong'
   const turnCard = () => { if (chosen !== undefined) setSpin((v) => !v) }
+  const flipCard = () => { if (chosen !== undefined) setFlip((v) => !v) }
 
   const answer = (id) => {
     if (chosen !== undefined) return
@@ -55,6 +58,7 @@ export default function Game({ onOpenCard }) {
 
   const nextRound = () => {
     setSpin(false)
+    setFlip(false)
     const n = at + 1
     setAt(n)
     if (n >= ROUNDS && score > best) {
@@ -65,6 +69,7 @@ export default function Game({ onOpenCard }) {
 
   const again = () => {
     setSpin(false)
+    setFlip(false)
     setRounds(newGame())
     setAnswers([])
     setAt(0)
@@ -89,14 +94,15 @@ export default function Game({ onOpenCard }) {
           <div className="game-table">
             <div className="game-card-wrap">
               <div
-                className={`game-card ${chosen !== undefined ? 'is-turned' : ''} ${spin ? 'is-spun' : ''} ${result}`}
+                className={`game-card ${chosen !== undefined ? 'is-turned' : ''} ${spin ? 'is-spun' : ''} ${flip ? 'is-flipped' : ''} ${result}`}
                 aria-live="polite"
                 role={chosen !== undefined ? 'button' : undefined}
                 tabIndex={chosen !== undefined ? 0 : undefined}
-                aria-label={chosen !== undefined ? 'סיבוב הקלף, כדי לקרוא את הצד השני' : undefined}
-                onClick={turnCard}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnCard() } }}
+                aria-label={chosen !== undefined ? 'היפוך הקלף' : undefined}
+                onClick={flipCard}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard() } }}
               >
+                <div className="game-flip">
                 <div className="game-card-inner">
                   <div className="game-half game-half-plus">
                     {chosen !== undefined && (
@@ -113,19 +119,33 @@ export default function Game({ onOpenCard }) {
                   </div>
                   <span className="game-light" aria-hidden="true" />
                 </div>
+                <div className="game-card-back" aria-hidden={!flip}>
+                  <span className="game-back-glyph">{round.card.letter}</span>
+                  <span className="game-back-power">{round.card.power}</span>
+                  <p className="game-back-question">{round.card.question}</p>
+                </div>
+                </div>
               </div>
               {chosen !== undefined && (
-                <button className="game-turn" onClick={turnCard} aria-label="סיבוב הקלף" title="סיבוב הקלף">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 12a8 8 0 0 1 14-5.3" /><path d="M18 3v4h-4" /><path d="M20 12a8 8 0 0 1-14 5.3" /><path d="M6 21v-4h4" />
-                  </svg>
-                  <span>{spin ? 'לצד הירוק' : 'לצד האדום'}</span>
-                </button>
+                <div className="game-tools">
+                  <button className="game-turn" onClick={turnCard} aria-label="סיבוב הקלף" title="סיבוב הקלף">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 12a8 8 0 0 1 14-5.3" /><path d="M18 3v4h-4" /><path d="M20 12a8 8 0 0 1-14 5.3" /><path d="M6 21v-4h4" />
+                    </svg>
+                    <span>סיבוב</span>
+                  </button>
+                  <button className="game-turn" onClick={flipCard} aria-label="היפוך הקלף" title="היפוך הקלף">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 3v18" /><path d="M8 7H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3" /><path d="M16 7h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3" />
+                    </svg>
+                    <span>היפוך</span>
+                  </button>
+                </div>
               )}
             </div>
 
             <div className="game-side">
-              <p className="game-question">איזה כוח יצא כאן מכיוונו?</p>
+              <p className="game-question">של איזו אות הצל הזה?</p>
               <div className="game-options">
                 {round.options.map((o) => {
                   const state = chosen === undefined ? ''

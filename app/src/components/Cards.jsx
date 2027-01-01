@@ -89,9 +89,19 @@ function CardFront({ card, image }) {
   )
 }
 
-// The distilled back, built on the same skeleton as the front so the two sides read
-// as one card: the green direction on top, the red one below and turned over, and in
-// the middle, where the front holds the picture, what joins them, a question and one act.
+// The distilled back, on the front's skeleton so both sides read as one card.
+// The two words return only as anchors (the front already says their lines); the
+// middle holds what the front does not: what joins them, a question, one act.
+function Anchor({ kind }) {
+  const card = useContext(CardCtx)
+  return (
+    <div className={`pdir pdir-${kind} pb2-anchor`}>
+      <span className="pdir-glyph" aria-hidden="true">{card.letter}</span>
+      <T k={`${kind}Word`} className="pdir-word" />
+    </div>
+  )
+}
+
 function CardBackDistilled({ card }) {
   return (
     <CardCtx.Provider value={card}>
@@ -100,11 +110,10 @@ function CardBackDistilled({ card }) {
           <Ghost id={card.id} where="a" />
           <Ghost id={card.id} where="b" />
         </div>
-        <Direction kind="plus" />
+        <Anchor kind="plus" />
         <div className="pb2-center">
-          <T k="power" className="ppower" />
           <p className="pb2-root"><T k="root" className="hand-mark" rich /></p>
-          <div className="pask">
+          <div className="pb2-ask">
             <span className="plabel">שאלה</span>
             <T as="p" k="question" />
           </div>
@@ -113,7 +122,7 @@ function CardBackDistilled({ card }) {
             <T as="p" k="tilt" />
           </div>
         </div>
-        <Direction kind="minus" />
+        <Anchor kind="minus" />
       </div>
     </CardCtx.Provider>
   )
