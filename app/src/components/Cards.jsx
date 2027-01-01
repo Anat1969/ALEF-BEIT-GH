@@ -89,46 +89,31 @@ function CardFront({ card, image }) {
   )
 }
 
-// The distilled back: the force, the two words and what joins them, a question, one act.
+// The distilled back, built on the same skeleton as the front so the two sides read
+// as one card: the green direction on top, the red one below and turned over, and in
+// the middle, where the front holds the picture, what joins them, a question and one act.
 function CardBackDistilled({ card }) {
   return (
     <CardCtx.Provider value={card}>
       <div className="pface pface-back pback2">
         <div className="pdeco">
-          <span className="pwater" aria-hidden="true">{card.letter}</span>
           <Ghost id={card.id} where="a" />
           <Ghost id={card.id} where="b" />
         </div>
-        <div className="pb2-head">
-          <span className="pback-glyph" aria-hidden="true">{card.letter}</span>
-          <T k="power" className="pb2-power" />
-        </div>
-
-        <div className="pb2-pair">
-          <span className="plabel">שתי מילים, שורש אחד</span>
-          <div className="pb2-words">
-            <div className="pb2-word pb2-plus">
-              <T k="plusWord" className="pb2-w" />
-              <T k="plusLine" className="pb2-line" />
-            </div>
-            <span className="pb2-or" aria-hidden="true">או</span>
-            <div className="pb2-word pb2-minus">
-              <T k="minusWord" className="pb2-w" />
-              <T k="minusLine" className="pb2-line" />
-            </div>
-          </div>
+        <Direction kind="plus" />
+        <div className="pb2-center">
+          <T k="power" className="ppower" />
           <p className="pb2-root"><T k="root" className="hand-mark" rich /></p>
+          <div className="pask">
+            <span className="plabel">שאלה</span>
+            <T as="p" k="question" />
+          </div>
+          <div className="ptilt">
+            <span className="plabel">מטים לחיוב</span>
+            <T as="p" k="tilt" />
+          </div>
         </div>
-
-        <div className="pask">
-          <span className="plabel">שאלה</span>
-          <T as="p" k="question" />
-        </div>
-
-        <div className="ptilt">
-          <span className="plabel">מטים לחיוב</span>
-          <T as="p" k="tilt" />
-        </div>
+        <Direction kind="minus" />
       </div>
     </CardCtx.Provider>
   )
