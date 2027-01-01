@@ -109,6 +109,9 @@ ok((await page.locator('.cards-stage .pface-back').innerText()).includes('מטי
 await page.locator('main button[aria-label="סיבוב הכיוון"]').click()
 await page.waitForTimeout(150)
 ok(await page.locator('.pcard.is-turned:not(.is-flipped)').count() === 1 && (await page.locator('.cards-status').innerText()).includes('איבה'), 'turning the card turns the direction')
+// The distilled back of א: the two words and what joins them, no name, sound, shape, source or footer
+const backA = await page.locator('.cards-stage .pface-back').innerText()
+ok(backA.includes('שתי מילים, שורש אחד') && !backA.includes('מקור') && !backA.includes('הצליל') && !backA.includes('/22'), 'the back of א is distilled')
 ok((await page.locator('.pcard-tools .ptool').count()) === 5 && (await page.locator('.cards-stage .pghost').count()) === 4, 'card tools are five icons on the card, and the number sits in two corners of each side')
 await page.locator('main button[aria-label="הקלף הבא"]').click()
 await page.waitForTimeout(150)
@@ -335,6 +338,15 @@ await rmp.goto(BASE)
 await rmp.waitForSelector('header')
 ok(await rmp.evaluate(() => getComputedStyle(document.querySelector('.letter-ring')).animationName === 'none'), 'reduced motion: ring does not spin')
 ok((await rmp.locator('.ring-tile').count()) === 22, 'reduced motion: all content still shown')
+
+// The game: recognise the force, and the card turns
+await page.goto(BASE + '#game')
+await page.waitForSelector('.game-option')
+ok((await page.locator('.game-option').count()) === 4, 'game: four letters to choose from')
+ok(!(await page.locator('.game-half-plus .game-word').count()), 'game: the green word is hidden until the card turns')
+await page.locator('.game-option').first().click()
+await page.waitForTimeout(200)
+ok(await page.locator('.game-card.is-turned').count() === 1 && await page.locator('.game-half-plus .game-word').count() === 1, 'game: answering turns the card and shows the green word')
 
 ok(errors.length === 0, `no page errors (${errors.join(' | ')})`)
 await browser.close()

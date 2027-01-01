@@ -7,6 +7,7 @@ import Relations from './components/Relations'
 import Sequence from './components/Sequence'
 import Poetics from './components/Poetics'
 import Workflow from './components/Workflow'
+import Game from './components/Game'
 import Cards from './components/Cards'
 import { useLetterImages } from './hooks/useLetterImages'
 
@@ -19,6 +20,7 @@ const TABS = [
   { id: 'relations', label: 'קשרים' },
   { id: 'poetics', label: 'פואטיקה' },
   { id: 'cards', label: 'קלפים' },
+  { id: 'game', label: 'משחק' },
   { id: 'workflow', label: 'סדר יום' },
 ]
 
@@ -138,6 +140,8 @@ export default function App() {
         return <Poetics selectedLetterId={selectedLetterId || 1} onPick={pickLetter} onOpenCard={handleSelectLetter} />
       case 'cards':
         return <Cards selectedLetterId={selectedLetterId || 1} onPick={pickLetter} letterImages={letterImages} editing={editingCards} onDoneEditing={() => setEditingCards(false)} />
+      case 'game':
+        return <Game onOpenCard={(id) => { pickLetter(id); setActiveTab('cards') }} />
       case 'workflow':
         return <Workflow />
       default:
