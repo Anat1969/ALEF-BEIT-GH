@@ -19,6 +19,17 @@ const TIERS = [
   { max: 400, name: 'מאות', circle: 'העולם' },
 ]
 
+// The back of the card, distilled (Anat, 01.01.2027): only what adds knowledge,
+// understanding or use. The two words and what joins them, one question, one act.
+// Tried on א first; the other letters keep the earlier back until she approves.
+const BACK = {
+  א: {
+    root: 'שתיהן יוצאות מאותו **אחד**: אחד שמחבר, או אחד שעומד לבד.',
+    question: 'מה התחלתי היום: משהו שמחבר, או משהו שמפריד?',
+    tilt: 'כשעולה "אני לבד מול כולם", לשאול: מה מחבר אותי לאדם שמולי?',
+  },
+}
+
 const words = (text) => text.split(',').map((w) => w.trim()).filter(Boolean)
 
 export const DECK = ORDER.map((ch, i) => {
@@ -47,6 +58,7 @@ export const DECK = ORDER.map((ch, i) => {
     after: ORDER[i + 1] || null,
     mirror: ORDER[21 - i],
     prompt: promptOf(id),
+    ...BACK[ch],
   }
 })
 

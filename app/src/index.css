@@ -896,6 +896,53 @@
   .day-open { justify-self: start; font-size: 14px; padding: 8px 14px; }
 }
 
+/* ---------- The game: turn the card ---------- */
+@layer components {
+  .game { margin-bottom: 48px; }
+  .game-progress { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .game-table { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
+  @media (min-width: 900px) { .game-table { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+  .game-card { justify-self: center; width: min(100%, 340px); aspect-ratio: 96 / 136; container-type: inline-size; }
+  .game-card-inner {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    align-items: center;
+    height: 100%;
+    padding: 8cqw;
+    background: #FFFDF8;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 48px -26px rgb(var(--shade) / calc(0.9 * var(--shade-k)));
+    transform: rotate(180deg);
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .game-card.is-turned .game-card-inner { transform: rotate(0deg); }
+  .game-half { display: grid; gap: 2cqw; justify-items: center; text-align: center; min-height: 30cqw; }
+  .game-half-minus { transform: rotate(180deg); }
+  .game-word { font-family: var(--f-poster); font-size: 17cqw; line-height: 0.9; font-weight: 300; }
+  .game-line { font-family: var(--f-letter); font-size: 5cqw; line-height: 1.4; color: #5A5348; }
+  .game-glyph { min-height: 30cqw; justify-self: center; font-family: var(--f-letter); font-size: 30cqw; line-height: 1; color: #7C5E0E; }
+  .game-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .game-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    font-size: 17px; text-align: right;
+    color: var(--color-dark-text);
+    background: var(--color-dark-surface);
+    border: 1px solid transparent;
+    box-shadow: 0 2px 6px rgb(var(--shade) / calc(0.3 * var(--shade-k)));
+  }
+  .game-option:hover { box-shadow: 0 6px 14px rgb(var(--shade) / calc(0.35 * var(--shade-k))); }
+  .game-option-glyph { font-family: var(--f-letter); font-size: 30px; line-height: 1; color: var(--color-accent); }
+  .game-reveal { display: grid; gap: 16px; }
+  .game-tilt { background: color-mix(in srgb, #2E8B57 9%, transparent); padding: 14px 16px; }
+  .game-tilt-label { display: block; font-family: var(--font-mono); font-size: 12px; color: #1F6B42; margin-bottom: 4px; }
+  .game-tilt p { font-size: 17px; line-height: 1.6; color: var(--color-dark-text); }
+  .game-summary { display: grid; gap: 8px; margin: 20px 0; }
+  .game-summary li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--color-dark-surface); opacity: 0.6; font-size: 18px; }
+  .game-summary li.is-right { opacity: 1; }
+  .game-offline { margin-top: 24px; }
+}
+
 /* Respect reduced motion: no lift, no shimmer, no spinning ring */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -914,6 +961,7 @@
   .tool-card:hover {
     transform: none !important;
   }
+  .game-card-inner { transition: none !important; }
   .stair-1, .stair-2, .stair-3 {
     transform: none !important;
   }
@@ -1277,6 +1325,21 @@
 .ptilt { padding: 1.8cqw 3cqw 2cqw; background: color-mix(in srgb, var(--p-plus) 9%, transparent); }
 .ptilt .plabel { color: var(--p-plus); }
 .ptilt p { font-family: var(--f-letter); font-size: 3.9cqw; line-height: 1.4; }
+/* The distilled back (tried on א): the two words are the center of the card */
+.pback2 { gap: 5cqw; justify-content: space-between; }
+.pb2-head { display: flex; align-items: center; gap: 4cqw; }
+.pb2-power { font-family: var(--f-poster); font-size: 9cqw; line-height: 0.95; font-weight: 300; color: var(--p-gold); }
+.pb2-pair { display: grid; gap: 2.6cqw; }
+.pb2-words { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 3cqw; }
+.pb2-word { display: grid; gap: 1.2cqw; }
+.pb2-w { font-family: var(--f-poster); font-size: 13cqw; line-height: 0.9; font-weight: 300; }
+.pb2-plus .pb2-w { color: var(--p-plus); }
+.pb2-minus .pb2-w { color: var(--p-minus); }
+.pb2-line { font-family: var(--f-letter); font-size: 3.6cqw; line-height: 1.4; color: var(--p-dim); }
+.pb2-or { padding-top: 4cqw; font-family: var(--f-letter); font-size: 4cqw; color: var(--p-dim); }
+.pb2-root { font-family: var(--f-letter); font-size: 4.8cqw; line-height: 1.5; font-weight: 400; }
+.pback2 .pask p { font-size: 6.6cqw; }
+.pback2 .ptilt p { font-size: 4.4cqw; }
 .psource { font-size: 2.8cqw; line-height: 1.45; color: var(--p-dim); }
 .pfoot { margin-top: auto; padding-top: 1.6cqw; display: flex; justify-content: space-between; gap: 3cqw; font-family: var(--font-mono); font-size: 2.6cqw; word-spacing: -0.28em; color: var(--p-dim); }
 .pfoot b { color: var(--p-gold); font-weight: 500; }
