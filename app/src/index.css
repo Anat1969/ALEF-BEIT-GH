@@ -916,10 +916,38 @@
     transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .game-card.is-turned .game-card-inner { transform: rotate(0deg); }
+  .game-card.is-turned.is-spun .game-card-inner { transform: rotate(180deg); }
+  .game-card.is-turned { cursor: pointer; }
+  .game-card-wrap { display: grid; justify-items: center; gap: 10px; }
+  .game-turn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; color: var(--color-accent); background: transparent; border: 0; }
+  .game-clue { font-size: 8.5cqw !important; line-height: 1.35 !important; color: #1C1A17 !important; }
+  .game-question { font-family: var(--f-letter); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.2; color: var(--color-dark-text); }
+  .game-side { display: grid; gap: 16px; align-content: start; }
+  .game-card-inner { overflow: hidden; }
+
+  /* Right: a band of gold light crosses the card, like sun moving on stone */
+  .game-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(115deg, transparent 30%, rgb(240 208 96 / 0.55) 48%, rgb(255 244 200 / 0.8) 50%, rgb(240 208 96 / 0.55) 52%, transparent 70%); background-size: 260% 100%; }
+  .game-card.is-right .game-light { animation: gameLight 1.6s 0.55s ease-out both; }
+  @keyframes gameLight { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 0; background-position: -130% 0; } }
+  .game-card.is-right .game-glyph { animation: gameGold 1.6s 0.5s ease-out both; }
+  @keyframes gameGold { 0% { color: #7C5E0E; text-shadow: none; } 40% { color: #C9A227; text-shadow: 0 0 18px rgb(240 208 96 / 0.7); } 100% { color: #7C5E0E; text-shadow: 0 0 0 transparent; } }
+
+  /* Wrong: the card turns slowly and heavily, settles, and its ink goes grey */
+  .game-card.is-wrong .game-card-inner { transition-duration: 1.8s; transition-timing-function: cubic-bezier(0.7, 0, 0.3, 1); }
+  .game-card.is-wrong { animation: gameWeight 0.9s 1.6s ease-out both; }
+  @keyframes gameWeight { 0% { transform: translateY(0); } 35% { transform: translateY(6px); } 100% { transform: translateY(0); } }
+  .game-card.is-wrong .game-glyph { animation: gameInk 2.4s ease-out both; }
+  @keyframes gameInk { 0% { color: #7C5E0E; } 45% { color: #9A948A; } 100% { color: #7C5E0E; } }
+
+  .game-option:disabled { cursor: default; }
+  .game-option.is-idle { opacity: 0.45; }
+  .game-option.is-answer { background: linear-gradient(90deg, transparent 50%, color-mix(in srgb, #C9A227 24%, var(--color-dark-surface)) 50%) 0 0 / 200% 100% no-repeat, var(--color-dark-surface); animation: gameFill 0.8s 0.3s ease-out forwards; }
+  @keyframes gameFill { to { background-position: 100% 0, 0 0; } }
+  .game-option.is-missed { filter: grayscale(1); opacity: 0.6; box-shadow: inset 0 -2px 0 #A8322C; }
   .game-half { display: grid; gap: 2cqw; justify-items: center; text-align: center; min-height: 30cqw; }
   .game-half-minus { transform: rotate(180deg); }
   .game-word { font-family: var(--f-poster); font-size: 17cqw; line-height: 0.9; font-weight: 300; }
-  .game-line { font-family: var(--f-letter); font-size: 5cqw; line-height: 1.4; color: #5A5348; }
+  .game-line { font-family: var(--f-letter); font-size: 5.6cqw; line-height: 1.4; color: #5A5348; }
   .game-glyph { min-height: 30cqw; justify-self: center; font-family: var(--f-letter); font-size: 30cqw; line-height: 1; color: #7C5E0E; }
   .game-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
   .game-option {
@@ -962,6 +990,7 @@
     transform: none !important;
   }
   .game-card-inner { transition: none !important; }
+  .game-light, .game-card, .game-glyph, .game-option { animation: none !important; }
   .stair-1, .stair-2, .stair-3 {
     transform: none !important;
   }
@@ -1325,21 +1354,16 @@
 .ptilt { padding: 1.8cqw 3cqw 2cqw; background: color-mix(in srgb, var(--p-plus) 9%, transparent); }
 .ptilt .plabel { color: var(--p-plus); }
 .ptilt p { font-family: var(--f-letter); font-size: 3.9cqw; line-height: 1.4; }
-/* The distilled back (tried on א): the two words are the center of the card */
-.pback2 { gap: 5cqw; justify-content: space-between; }
-.pb2-head { display: flex; align-items: center; gap: 4cqw; }
-.pb2-power { font-family: var(--f-poster); font-size: 9cqw; line-height: 0.95; font-weight: 300; color: var(--p-gold); }
-.pb2-pair { display: grid; gap: 2.6cqw; }
-.pb2-words { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 3cqw; }
-.pb2-word { display: grid; gap: 1.2cqw; }
-.pb2-w { font-family: var(--f-poster); font-size: 13cqw; line-height: 0.9; font-weight: 300; }
-.pb2-plus .pb2-w { color: var(--p-plus); }
-.pb2-minus .pb2-w { color: var(--p-minus); }
-.pb2-line { font-family: var(--f-letter); font-size: 3.6cqw; line-height: 1.4; color: var(--p-dim); }
-.pb2-or { padding-top: 4cqw; font-family: var(--f-letter); font-size: 4cqw; color: var(--p-dim); }
-.pb2-root { font-family: var(--f-letter); font-size: 4.8cqw; line-height: 1.5; font-weight: 400; }
-.pback2 .pask p { font-size: 6.6cqw; }
-.pback2 .ptilt p { font-size: 4.4cqw; }
+/* The distilled back (tried on א): the front's skeleton, so both sides read as one card */
+.pback2 { padding: 7cqw; gap: 0; }
+.pback2 .pdir { flex: none; }
+.pback2 .pghost-b { transform: rotate(180deg); }
+.pb2-center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 2.6cqw; margin: 2cqw 0; text-align: center; }
+.pb2-center .ppower { align-self: center; }
+.pb2-root { font-family: var(--f-letter); font-size: 4.4cqw; line-height: 1.5; font-weight: 400; }
+.pback2 .pask p { font-size: 6cqw; line-height: 1.2; }
+.pback2 .ptilt { text-align: right; }
+.pback2 .ptilt p { font-size: 3.9cqw; }
 .psource { font-size: 2.8cqw; line-height: 1.45; color: var(--p-dim); }
 .pfoot { margin-top: auto; padding-top: 1.6cqw; display: flex; justify-content: space-between; gap: 3cqw; font-family: var(--font-mono); font-size: 2.6cqw; word-spacing: -0.28em; color: var(--p-dim); }
 .pfoot b { color: var(--p-gold); font-weight: 500; }
