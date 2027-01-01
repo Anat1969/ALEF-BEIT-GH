@@ -78,7 +78,7 @@ function CardFront({ card, image }) {
         <div className="pimage">
           <div className="pimage-cut">
             {image
-              ? <img src={image} alt="" />
+              ? <span className="plit"><img src={image} alt="" /></span>
               : <span className="pimage-glyph" aria-hidden="true">{card.letter}</span>}
           </div>
           <T k="power" className="ppower" />
