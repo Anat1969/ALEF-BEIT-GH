@@ -114,8 +114,9 @@
     transition-duration: 150ms;
     transition-timing-function: ease;
   }
-  button:not(:disabled):hover, a[href]:hover {
-    transform: translateY(-1px);
+  /* דקדוק הממשק (02.01.2027): ריחוף מעמיק צל, בלי להזיז את הכפתור */
+  button:not(:disabled):hover {
+    box-shadow: 0 3px 10px rgb(var(--shade) / calc(0.22 * var(--shade-k)));
   }
   button:not(:disabled):active, a[href]:active {
     transform: translateY(1px);
@@ -130,10 +131,25 @@
     outline-offset: 2px;
   }
   /* Tabs sink into the bar instead of lifting out of it */
-  .tab-btn:not(:disabled):hover {
-    transform: none;
-    box-shadow: inset 0 -1px 0 rgba(212, 175, 55, 0.25);
+  /* לשונית היא כפתור: רקע עדין, אייקון, והנוכחית בפחם (איפה אני) */
+  .tab-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgb(var(--shade) / 0.07);
+    color: var(--color-dark-text);
+    box-shadow: 0 1px 2px rgb(var(--shade) / 0.18);
   }
+  .tab-btn svg { flex: none; opacity: 0.75; pointer-events: none; }
+  .tab-btn:not(:disabled):hover {
+    background: rgb(var(--shade) / 0.12);
+    box-shadow: 0 3px 8px rgb(var(--shade) / 0.22);
+  }
+  .theme-night .tab-btn { background: rgb(var(--lift) / 0.08); }
+  .view-btn { padding: 5px 12px; font-size: 12px; font-weight: 600; background: rgb(var(--shade) / 0.07); color: var(--color-dark-text); box-shadow: 0 1px 2px rgb(var(--shade) / 0.18); }
+  .theme-night .view-btn { background: rgb(var(--lift) / 0.08); }
+  .view-btn.tab-now, .theme-night .view-btn.tab-now { background: #33332f; color: #fff; }
+  .tab-btn.tab-now, .tab-btn.tab-now:hover { background: #33332f; color: #fff; }
+  .tab-btn.tab-now svg { opacity: 1; }
+  .theme-night .tab-btn.tab-now, .theme-night .tab-btn.tab-now:hover { background: #e9e4d8; color: #33332f; }
 
   .font-mono {
     font-family: var(--font-mono);
@@ -237,7 +253,6 @@
     transition: all 0.15s ease;
   }
   .btn-sharp:hover {
-    transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
   }
   .btn-sharp:active {
@@ -420,12 +435,12 @@
     box-shadow: 0 1px 0 rgb(var(--lift) / calc(0.35 * var(--lift-k))) inset, 0 6px 18px -6px color-mix(in srgb, var(--color-accent) 60%, transparent);
   }
   .cta-line {
-    border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+    border: 1px solid transparent;
     color: var(--color-accent);
-    background: rgb(var(--lift) / calc(0.02 * var(--lift-k)));
-    box-shadow: 0 4px 14px -8px rgb(var(--shade) / calc(0.6 * var(--shade-k)));
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    box-shadow: 0 1px 3px rgb(var(--shade) / 0.22);
   }
-  .cta-line:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .cta-line:hover { background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
   .home-hint { margin-top: 16px; font-size: 12px; color: var(--color-even-dim); font-family: var(--font-mono); }
 
   /* 3D ring of the 22 letters */
@@ -525,7 +540,6 @@
     transform-origin: 50% 100%;
   }
   .tool-card:not(:disabled):hover {
-    transform: translateY(-4px) rotateX(4deg);
     border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
     box-shadow: 0 1px 0 rgb(var(--lift) / calc(0.08 * var(--lift-k))) inset, 0 6px 10px rgb(var(--shade) / calc(0.35 * var(--shade-k))), 0 30px 50px -20px rgb(var(--shade) / calc(0.8 * var(--shade-k)));
   }

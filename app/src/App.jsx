@@ -12,16 +12,16 @@ import Cards from './components/Cards'
 import { useLetterImages } from './hooks/useLetterImages'
 
 const TABS = [
-  { id: 'home', label: 'בית' },
-  { id: 'dashboard', label: 'לוח בקרה' },
-  { id: 'letter', label: 'אות בודדת' },
-  { id: 'gallery', label: 'גלריה' },
-  { id: 'sequence', label: 'הסדר' },
-  { id: 'relations', label: 'קשרים' },
-  { id: 'poetics', label: 'פואטיקה' },
-  { id: 'cards', label: 'קלפים' },
-  { id: 'game', label: 'משחק' },
-  { id: 'workflow', label: 'סדר יום' },
+  { id: 'home', label: 'בית', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
+  { id: 'dashboard', label: 'לוח בקרה', icon: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z' },
+  { id: 'letter', label: 'אות בודדת', icon: 'M6 5l10 14M16 5v6a3 3 0 0 1-3 3M8 19v-6a3 3 0 0 1 3-3' },
+  { id: 'gallery', label: 'גלריה', icon: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4' },
+  { id: 'sequence', label: 'הסדר', icon: 'M4 18h4v-4h4v-4h4V6h4' },
+  { id: 'relations', label: 'קשרים', icon: 'M6 7a2 2 0 1 0 0-.01M18 7a2 2 0 1 0 0-.01M12 18a2 2 0 1 0 0-.01M8 7h8M7 9l4 7M17 9l-4 7' },
+  { id: 'poetics', label: 'פואטיקה', icon: 'M5 19c8 0 13-5 14-14-9 1-14 6-14 14zM5 19l7-7' },
+  { id: 'cards', label: 'קלפים', icon: 'M8 4h11v14H8zM5 7v14h11' },
+  { id: 'game', label: 'משחק', icon: 'M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z' },
+  { id: 'workflow', label: 'סדר יום', icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
 ]
 
 const TAB_IDS = TABS.map(t => t.id)
@@ -170,20 +170,15 @@ export default function App() {
         </header>
 
         <nav className="glass bar border-b border-white/10 sticky top-14 z-40" aria-label="ניווט תוכן">
-          <div className="max-w-[1200px] mx-auto flex flex-wrap justify-center sm:justify-start gap-0 min-w-0">
+          <div className="max-w-[1200px] mx-auto flex flex-wrap justify-center sm:justify-start gap-1.5 py-1.5 px-2 min-w-0">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={activeTab === tab.id ? 'page' : undefined}
-                className={`tab-btn
-                  px-3 sm:px-5 py-2.5 sm:py-3 text-sm font-semibold transition-all duration-150 border-b-2 whitespace-nowrap
-                  ${activeTab === tab.id
-                    ? 'text-accent border-accent'
-                    : 'text-gray-400 border-transparent hover:text-dark-text hover:bg-white/5 opacity-60 hover:opacity-100'
-                  }
-                `}
+                className={`tab-btn px-3 sm:px-4 py-2 text-sm font-semibold whitespace-nowrap ${activeTab === tab.id ? 'tab-now' : ''}`}
               >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={tab.icon} /></svg>
                 {tab.label}
               </button>
             ))}

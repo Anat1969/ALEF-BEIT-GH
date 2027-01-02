@@ -31,14 +31,14 @@ export default function Dashboard({ onSelectLetter, letterImages }) {
         <button
           onClick={() => chooseView('grid')}
           aria-pressed={viewMode === 'grid'}
-          className={`px-2 py-1 text-[10px] transition-all ${viewMode === 'grid' ? 'text-accent bg-white/10' : 'text-gray-500 hover:text-gray-300'}`}
+          className={`view-btn ${viewMode === 'grid' ? 'tab-now' : ''}`}
         >
           כרטיסיות
         </button>
         <button
           onClick={() => chooseView('list')}
           aria-pressed={viewMode === 'list'}
-          className={`px-2 py-1 text-[10px] transition-all ${viewMode === 'list' ? 'text-accent bg-white/10' : 'text-gray-500 hover:text-gray-300'}`}
+          className={`view-btn ${viewMode === 'list' ? 'tab-now' : ''}`}
         >
           רשימה
         </button>
